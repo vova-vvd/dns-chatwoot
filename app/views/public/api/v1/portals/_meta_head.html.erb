@@ -1,19 +1,15 @@
 <%# locals: (portal:, locale:, og_image_url: nil) %>
-<% title = portal.display_title(locale) %>
-<% description = portal.localized_value('header_text', locale) %>
-<title><%= title %></title>
-<meta name="title" content="<%= title %>">
-<meta property="og:title" content="<%= title %>">
-<meta name="twitter:title" content="<%= title %>">
-<meta property="og:type" content="website">
-<% if description.present? %>
-  <meta name="description" content="<%= description %>">
-  <meta property="og:description" content="<%= description %>">
-  <meta name="twitter:description" content="<%= description %>">
-<% end %>
-<% if og_image_url.present? %>
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="og:image" content="<%= og_image_url.html_safe %>">
-  <meta property="og:image" content="<%= og_image_url.html_safe %>">
-  <meta name="twitter:image" content="<%= og_image_url.html_safe %>">
+<% cache_if portal_page_cacheable?, [portal, portal_content_version, request.host, locale, @canonical_url, og_image_url] do %>
+  <% home_url = portal_page_url(portal, home_path_for(portal, locale)) %>
+  <%= render 'public/api/v1/portals/seo_meta',
+             title: seo_title(portal.localized_value('page_title', locale)),
+             description: seo_description(portal.localized_value('header_text', locale)),
+             og_image: og_image_url,
+             og_type: 'website',
+             locale: locale,
+             alternates: seo_alternates_for(portal_home_alternate_links(portal)) %>
+  <%= render 'public/api/v1/portals/json_ld', blocks: [
+        website_jsonld(portal, home_url, portal_page_url(portal, portal_search_path(portal.slug, locale))),
+        organization_jsonld(portal)
+      ] %>
 <% end %>

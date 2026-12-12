@@ -95,9 +95,15 @@ html.light {
 </script>
 <%# The widget reports the page URL, which carries the token on signed article previews. %>
 <% if @portal.channel_web_widget.present? && !@is_plain_layout_enabled && !@is_internal_preview %>
+<%
+  # ADnull: localized widget copy (config/locales chat.*) and layout for the help center
+  widget_copy = %w[launcherTitle welcomeTitle welcomeDescription availableMessage unavailableMessage].index_with do |key|
+    I18n.t("chat.#{key}", default: nil)
+  end.compact
+  widget_settings = { locale: @locale, position: 'right', type: 'expanded_bubble', darkMode: 'auto', showPopoutButton: true }.merge(widget_copy)
+%>
 <script>
-  window.chatwootSettings = window.chatwootSettings || {};
-  window.chatwootSettings.locale = '<%= @locale %>';
+  window.chatwootSettings = Object.assign(window.chatwootSettings || {}, <%= raw widget_settings.to_json %>);
 </script>
 <%= @portal.channel_web_widget.web_widget_script.html_safe %>
 <% end %>

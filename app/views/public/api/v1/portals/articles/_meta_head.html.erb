@@ -1,23 +1,23 @@
 <%# locals: (article:, portal:, locale:, og_image_url: nil) %>
-<title><%= article.title %> | <%= portal.display_title(locale) %></title>
-<% meta_title = article.meta["title"].presence || article.title %>
-<% meta_description = article.meta["description"].presence || article.description.presence ||
-                      ChatwootMarkdownRenderer.new(article.content.to_s).render_markdown_to_plain_text.squish.truncate(160, separator: ' ') %>
-<meta name="title" content="<%= meta_title %>">
-<meta property="og:title" content="<%= meta_title %>">
-<meta name="twitter:title" content="<%= meta_title %>">
-<meta property="og:type" content="article">
-<% if meta_description.present? %>
-  <meta name="description" content="<%= meta_description %>">
-  <meta property="og:description" content="<%= meta_description %>">
-  <meta name="twitter:description" content="<%= meta_description %>">
-<% end %>
-<% if article.meta["tags"].present? %>
-  <meta name="tags" content="<%= article.meta["tags"].join(',') %>">
-<% end %>
-<% if og_image_url.present? %>
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="og:image" content="<%= og_image_url.html_safe %>">
-  <meta property="og:image" content="<%= og_image_url.html_safe %>">
-  <meta name="twitter:image" content="<%= og_image_url.html_safe %>">
+<% cache_if portal_page_cacheable?, [article, portal_content_version, request.host, locale, @canonical_url, og_image_url] do %>
+  <%
+    article_title = article.meta['title'].presence || article.title
+    article_description = article.meta['description'].presence || article.description.presence ||
+                          Articles::SeoMetaBuilder.new(article).description
+    article_url = portal_page_url(portal, article_path_for(portal, article))
+  %>
+  <%= render 'public/api/v1/portals/seo_meta',
+             title: seo_title(article_title),
+             description: article_description,
+             og_image: og_image_url,
+             og_type: 'article',
+             locale: article.public_locale,
+             published_time: article.created_at,
+             modified_time: article.updated_at,
+             keywords: article.meta['tags'],
+             alternates: seo_alternates_for(article_alternate_links(portal, article)) %>
+  <%= render 'public/api/v1/portals/json_ld', blocks: [
+        article_jsonld(portal, article, article_url, article_description, og_image_url),
+        breadcrumb_jsonld(article_breadcrumb_items(portal, article))
+      ] %>
 <% end %>

@@ -329,12 +329,24 @@ RSpec.describe Public::Api::V1::PortalsController, type: :request do
         # ensure we are NOT returning a sitemapindex
         expect(doc.xpath('//sitemapindex')).to be_empty
 
-        links = doc.xpath('//url/loc').map(&:text)
+        links = doc.xpath('//url/loc').map(&:text).grep(%r{/articles/})
         expect(links.length).to eq(3)
 
         expect(links).to all(
           match(%r{\Ahttps://www\.example\.com/hc/#{Regexp.escape(portal.slug)}/articles/\d+})
         )
+      end
+
+      it 'lists the portal home for each public locale with hreflang alternates' do
+        portal.update!(config: portal.config.merge('allowed_locales' => %w[en uk], 'draft_locales' => []))
+
+        get "/hc/#{portal.slug}/sitemap.xml"
+
+        doc = Nokogiri::XML(response.body)
+        doc.remove_namespaces!
+        homes = doc.xpath('//url/loc').map(&:text).grep(%r{/hc/#{Regexp.escape(portal.slug)}/(en|uk)\z})
+        expect(homes).to contain_exactly("https://www.example.com/hc/#{portal.slug}/en", "https://www.example.com/hc/#{portal.slug}/uk")
+        expect(doc.xpath('//url[1]/link[@rel="alternate"]/@hreflang').map(&:value)).to contain_exactly('en', 'uk')
       end
     end
   end
@@ -347,7 +359,7 @@ RSpec.describe Public::Api::V1::PortalsController, type: :request do
 
       doc = Nokogiri::XML(response.body)
       doc.remove_namespaces!
-      expect(doc.xpath('//url/loc').length).to eq(2)
+      expect(doc.xpath('//url/loc').map(&:text).grep(%r{/articles/}).length).to eq(2)
     end
 
     it 'returns an empty sitemap and a noindex header when the portal is hidden' do

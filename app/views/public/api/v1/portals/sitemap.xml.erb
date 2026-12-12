@@ -1,9 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <% @articles.each do |article| %>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<% unless @portal.search_indexing_disabled? %>
+  <% cache([@portal, portal_content_version, request.host, 'sitemap']) do %>
+  <%# Portal home (per public locale) %>
+  <% home_alternates = portal_home_alternate_links(@portal) %>
+  <% @portal.public_locale_codes.each do |locale| %>
     <url>
-      <loc><%= @help_center_url %><%= generate_article_link(@portal.slug, article.slug, false, false) %></loc>
-      <lastmod><%= article.updated_at.to_date.iso8601 %></lastmod>
+      <loc><%= portal_page_url(@portal, home_path_for(@portal, locale)) %></loc>
+      <lastmod><%= @portal.updated_at.to_date.iso8601 %></lastmod>
+      <changefreq>weekly</changefreq>
+      <priority>1.0</priority>
+      <% if home_alternates.size > 1 %>
+        <% home_alternates.each do |alt| %>
+          <xhtml:link rel="alternate" hreflang="<%= alt[:hreflang] %>" href="<%= alt[:href] %>" />
+        <% end %>
+      <% end %>
     </url>
   <% end %>
+
+  <%# Categories in public locales that contain published articles %>
+  <% @portal.categories.where(locale: @portal.public_locale_codes)
+            .joins(:articles).merge(Article.published).group('categories.id').order(position: :asc).each do |category| %>
+    <url>
+      <loc><%= portal_page_url(@portal, category_path_for(@portal, category)) %></loc>
+      <lastmod><%= category.updated_at.to_date.iso8601 %></lastmod>
+      <changefreq>weekly</changefreq>
+      <priority>0.8</priority>
+      <% alternates = category_alternate_links(@portal, category) %>
+      <% if alternates.size > 1 %>
+        <% alternates.each do |alt| %>
+          <xhtml:link rel="alternate" hreflang="<%= alt[:hreflang] %>" href="<%= alt[:href] %>" />
+        <% end %>
+      <% end %>
+    </url>
+  <% end %>
+
+  <%# Indexable published articles (upstream Portal#search_indexable_articles) %>
+  <% @articles.each do |article| %>
+    <url>
+      <loc><%= portal_page_url(@portal, article_path_for(@portal, article)) %></loc>
+      <lastmod><%= article.updated_at.to_date.iso8601 %></lastmod>
+      <changefreq>monthly</changefreq>
+      <priority>0.7</priority>
+      <% alternates = article_alternate_links(@portal, article) %>
+      <% if alternates.size > 1 %>
+        <% alternates.each do |alt| %>
+          <xhtml:link rel="alternate" hreflang="<%= alt[:hreflang] %>" href="<%= alt[:href] %>" />
+        <% end %>
+      <% end %>
+    </url>
+  <% end %>
+  <% end %>
+<% end %>
 </urlset>

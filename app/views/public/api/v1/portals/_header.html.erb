@@ -14,9 +14,9 @@
       <% if @portal.homepage_link %>
         <div class="px-1 py-2 ltr:ml-8 rtl:mr-8 cursor-pointer block">
           <div class="flex-grow flex-shrink-0">
-            <a id="header-action-button" target="_blank" rel="noopener noreferrer nofollow" href="<%= @portal.homepage_link %>" class="flex flex-row items-center gap-1 text-sm font-medium whitespace-nowrap text-slate-800 dark:text-slate-100 stroke-slate-700 dark:stroke-slate-200">
+            <a id="header-action-button" target="_blank" rel="noopener noreferrer nofollow" href="<%= portal_homepage_link(@portal) %>" class="flex flex-row items-center gap-1 text-sm font-medium whitespace-nowrap text-slate-800 dark:text-slate-100 stroke-slate-700 dark:stroke-slate-200">
               <%= render partial: 'icons/redirect' %>
-              <%= I18n.t('public_portal.header.go_to_homepage') %>
+              ADnull - <%= I18n.t('public_portal.header.go_to_homepage') %>
             </a>
           </div>
         </div>

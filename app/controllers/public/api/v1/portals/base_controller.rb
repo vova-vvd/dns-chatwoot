@@ -10,7 +10,48 @@ class Public::Api::V1::Portals::BaseController < PublicController
 
   PORTAL_LAYOUTS = %w[classic documentation].freeze
 
+  helper_method :portal_content_version, :portal_page_cacheable?
+
   private
+
+  # ---- HTTP + fragment caching for public portal pages (ADnull) ----
+
+  # Cache key that changes whenever any of the portal's published content changes,
+  # so fragment caches and ETags self-invalidate on edits. Article view counts use
+  # update_column and don't bump updated_at, so views won't bust the cache.
+  def portal_content_version
+    @portal_content_version ||= [
+      @portal.cache_key_with_version,
+      @portal.articles.published.maximum(:updated_at), @portal.articles.published.count,
+      @portal.categories.maximum(:updated_at), @portal.categories.count
+    ]
+  end
+
+  # Newest timestamp across the same content, used for Last-Modified so an
+  # If-Modified-Since-only request can't get a false 304 after a sibling edit.
+  def portal_content_last_modified
+    [
+      @portal.updated_at,
+      @portal.articles.published.maximum(:updated_at),
+      @portal.categories.maximum(:updated_at)
+    ].compact.max
+  end
+
+  # Signed draft previews must never land in a shared cache.
+  def portal_page_cacheable?
+    !@is_internal_preview
+  end
+
+  # Conditional GET (304) for a portal page. Returns true when the response was
+  # already answered as Not Modified. The ETag varies by content version and the
+  # request variants (host, layout, theme, plain layout, locale) so representations
+  # don't collide.
+  def fresh_portal_page?(record)
+    return false unless portal_page_cacheable?
+
+    etag = [record, portal_content_version, request.host, request.variant, @theme_from_params, @is_plain_layout_enabled, @locale]
+    !stale?(etag: etag, last_modified: portal_content_last_modified, public: true)
+  end
 
   def canonical_url_for(path)
     return unless canonical_page?

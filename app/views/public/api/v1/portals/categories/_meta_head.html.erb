@@ -1,17 +1,18 @@
 <%# locals: (category:, portal:, locale:, og_image_url: nil) %>
-<title><%= category.name %> | <%= portal.display_title(locale) %></title>
-<meta name="title" content="<%= category.name %> | <%= portal.display_title(locale) %>">
-<meta property="og:title" content="<%= category.name %> | <%= portal.display_title(locale) %>">
-<meta name="twitter:title" content="<%= category.name %> | <%= portal.display_title(locale) %>">
-<meta property="og:type" content="website">
-<% if category.description.present? %>
-  <meta name="description" content="<%= category.description %>">
-  <meta property="og:description" content="<%= category.description %>">
-  <meta name="twitter:description" content="<%= category.description %>">
-<% end %>
-<% if og_image_url.present? %>
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="og:image" content="<%= og_image_url.html_safe %>">
-  <meta property="og:image" content="<%= og_image_url.html_safe %>">
-  <meta name="twitter:image" content="<%= og_image_url.html_safe %>">
+<% cache_if portal_page_cacheable?, [category, portal_content_version, request.host, locale, @canonical_url, og_image_url] do %>
+  <%
+    category_description = seo_description(category.description)
+    category_url = portal_page_url(portal, category_path_for(portal, category))
+  %>
+  <%= render 'public/api/v1/portals/seo_meta',
+             title: seo_title(category.name),
+             description: category_description,
+             og_image: og_image_url,
+             og_type: 'website',
+             locale: category.locale,
+             alternates: seo_alternates_for(category_alternate_links(portal, category)) %>
+  <%= render 'public/api/v1/portals/json_ld', blocks: [
+        collection_page_jsonld(category.name, category_url, category_description),
+        breadcrumb_jsonld(category_breadcrumb_items(portal, category))
+      ] %>
 <% end %>

@@ -1,0 +1,4 @@
+<%# locals: (blocks:) %>
+<% Array(blocks).compact.each do |block| %>
+  <script type="application/ld+json"><%= raw block.to_json %></script>
+<% end %>

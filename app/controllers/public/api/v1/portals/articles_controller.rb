@@ -28,7 +28,9 @@ class Public::Api::V1::Portals::ArticlesController < Public::Api::V1::Portals::B
     @canonical_url = canonical_url_for(public_portal_article_path(@portal.slug, @article.slug))
     set_locale_switch_urls
     @og_image_url = helpers.set_og_image_url(@portal.name, @article.title)
-    @parsed_content = render_article_content(@article.content.to_s)
+    return if fresh_portal_page?(@article)
+
+    @parsed_content = Rails.cache.fetch([@article, 'rendered_content']) { render_article_content(@article.content.to_s) }
   end
 
   def show_markdown
