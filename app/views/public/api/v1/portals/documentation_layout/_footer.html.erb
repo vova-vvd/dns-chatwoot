@@ -15,7 +15,7 @@
     handle = socials[social[:key]].to_s.strip
     social.merge(url: "#{social[:base_url]}#{handle}") if handle.present?
   end
-  show_branding = !portal.account.feature_enabled?('disable_branding')
+  show_branding = false # "Made with" branding removed (ADnull)
 %>
 
 <% if show_branding || active_socials.any? %>

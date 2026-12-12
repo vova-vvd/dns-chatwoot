@@ -102,12 +102,12 @@ RSpec.describe 'Search indexing', type: :request do
   end
 
   describe 'robots.txt' do
-    it 'blocks widget crawling while leaving other pages crawlable' do
+    it 'allows only the public help center portal to be crawled' do
       get '/robots.txt'
 
       expect(response).to have_http_status(:ok)
       expect(response.media_type).to eq('text/plain')
-      expect(response.body).to eq("User-agent: *\nDisallow: /widget\n")
+      expect(response.body).to eq("User-agent: *\nDisallow: /\nAllow: /hc/settings/\n")
     end
   end
 end

@@ -1,7 +1,8 @@
 # Public crawler rules do not need application authentication or callbacks.
 class RobotsController < ActionController::Base # rubocop:disable Rails/ApplicationController
+  # Only the public Help Center portal is crawlable; dashboard, API and widget
+  # (widget loads create contacts before rendering) stay excluded.
   def show
-    # Widget loads create contacts before rendering, so preserve their crawl exclusion.
-    render plain: "User-agent: *\nDisallow: /widget\n", layout: false
+    render plain: "User-agent: *\nDisallow: /\nAllow: /hc/settings/\n", layout: false
   end
 end

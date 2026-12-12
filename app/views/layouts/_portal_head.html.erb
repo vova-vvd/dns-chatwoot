@@ -24,9 +24,7 @@
   <meta name="twitter:url" content="<%= @canonical_url %>">
 <% end %>
 
-<% if @portal.logo.present? %>
-  <link rel="icon" href="<%= url_for(@portal.logo) %>">
-<% end %>
+<link rel="icon" href="/favicon.ico">
 
 <%# Skip analytics on internal previews (dashboard preview iframe, signed article previews) so they don't count as visitor traffic or record the preview token. %>
 <%= render 'layouts/portal_analytics' unless @is_plain_layout_enabled || @is_internal_preview %>
