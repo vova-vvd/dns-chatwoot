@@ -704,7 +704,7 @@
     "CHAT_WITH_US": {
       "TITLE": "Keni nevojë për ndihmë?",
       "DESCRIPTION": "Po hasni ndonjë problem me faturimin? Ne jemi këtu për t'ju ndihmuar.",
-      "BUTTON_TXT": "Bisedo me ne"
+      "BUTTON_TXT": "Chat with a person"
     },
     "NO_BILLING_USER": "Llogaria juaj e faturimit është duke u konfiguruar. Ju lutem rifreskoni faqen dhe provoni përsëri.",
     "SHOPIFY": {

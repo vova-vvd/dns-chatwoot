@@ -1706,9 +1706,9 @@
         "WIDGET_BUBBLE_POSITION_LABEL": "Posisyon:",
         "WIDGET_BUBBLE_TYPE_LABEL": "Uri:",
         "WIDGET_BUBBLE_LAUNCHER_TITLE": {
-          "DEFAULT": "Makipag-chat sa amin",
+          "DEFAULT": "Chat with a person",
           "LABEL": "Pamagat ng Launcher",
-          "PLACE_HOLDER": "Makipag-chat sa amin"
+          "PLACE_HOLDER": "Chat with a person"
         },
         "UPDATE": {
           "BUTTON_TEXT": "I-update ang Mga Setting ng Widget",

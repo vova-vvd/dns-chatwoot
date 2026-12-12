@@ -1706,9 +1706,9 @@
         "WIDGET_BUBBLE_POSITION_LABEL": "অবস্থান:",
         "WIDGET_BUBBLE_TYPE_LABEL": "ধরন:",
         "WIDGET_BUBBLE_LAUNCHER_TITLE": {
-          "DEFAULT": "আমাদের সাথে চ্যাট করুন",
+          "DEFAULT": "Chat with a person",
           "LABEL": "লঞ্চার টাইটেল",
-          "PLACE_HOLDER": "আমাদের সাথে চ্যাট করুন"
+          "PLACE_HOLDER": "Chat with a person"
         },
         "UPDATE": {
           "BUTTON_TEXT": "উইজেট সেটিংস আপডেট করুন",

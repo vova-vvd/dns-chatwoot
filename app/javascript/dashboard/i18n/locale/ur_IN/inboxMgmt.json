@@ -1706,9 +1706,9 @@
         "WIDGET_BUBBLE_POSITION_LABEL": "Position:",
         "WIDGET_BUBBLE_TYPE_LABEL": "Type:",
         "WIDGET_BUBBLE_LAUNCHER_TITLE": {
-          "DEFAULT": "ہم سے بات کریں",
+          "DEFAULT": "Chat with a person",
           "LABEL": "Launcher Title",
-          "PLACE_HOLDER": "ہم سے بات کریں"
+          "PLACE_HOLDER": "Chat with a person"
         },
         "UPDATE": {
           "BUTTON_TEXT": "ویجیٹ کی ترتیبات کو اپ ڈیٹ کریں",

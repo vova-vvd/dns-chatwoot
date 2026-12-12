@@ -1706,9 +1706,9 @@
         "WIDGET_BUBBLE_POSITION_LABEL": "Posisi:",
         "WIDGET_BUBBLE_TYPE_LABEL": "Jenis:",
         "WIDGET_BUBBLE_LAUNCHER_TITLE": {
-          "DEFAULT": "Bual dengan kami",
+          "DEFAULT": "Chat with a person",
           "LABEL": "Tajuk Pelancar",
-          "PLACE_HOLDER": "Bual dengan kami"
+          "PLACE_HOLDER": "Chat with a person"
         },
         "UPDATE": {
           "BUTTON_TEXT": "Update Widget Settings",

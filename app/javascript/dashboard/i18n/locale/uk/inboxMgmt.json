@@ -1706,9 +1706,9 @@
         "WIDGET_BUBBLE_POSITION_LABEL": "Position:",
         "WIDGET_BUBBLE_TYPE_LABEL": "Тип:",
         "WIDGET_BUBBLE_LAUNCHER_TITLE": {
-          "DEFAULT": "Почніть розмову з нами",
+          "DEFAULT": "Чат з людиною",
           "LABEL": "Launcher Title",
-          "PLACE_HOLDER": "Почніть розмову з нами"
+          "PLACE_HOLDER": "Чат з людиною"
         },
         "UPDATE": {
           "BUTTON_TEXT": "Оновити налаштування віджета",

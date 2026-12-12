@@ -1706,9 +1706,9 @@
         "WIDGET_BUBBLE_POSITION_LABEL": "Mövqe:",
         "WIDGET_BUBBLE_TYPE_LABEL": "Növ:",
         "WIDGET_BUBBLE_LAUNCHER_TITLE": {
-          "DEFAULT": "Bizimlə söhbət edin",
+          "DEFAULT": "Chat with a person",
           "LABEL": "Başlatma Başlığı",
-          "PLACE_HOLDER": "Bizimlə söhbət edin"
+          "PLACE_HOLDER": "Chat with a person"
         },
         "UPDATE": {
           "BUTTON_TEXT": "Widget Parametrlərini Yenilə",

@@ -730,10 +730,10 @@ ru:
       made_with: Сделано с
     header:
       go_to_homepage: Сайт
-      visit_website: Посетить сайт
+      visit_website: Перейти на ADnull
       appearance:
         title: Образец
-        system: Система
+        system: Тема
         light: Светлая
         dark: Тёмная
       featured_articles: Рекомендуемые статьи
@@ -1242,3 +1242,9 @@ ru:
         test_email:
           queued: 'Test email on its way to %{email}. Ask the user to check their inbox and spam folder.'
           subject: 'Test email from %{brand_name} support'
+  chat:
+    launcherTitle: Чат с человеком
+    welcomeTitle: Здравствуйте!
+    welcomeDescription: Начните разговор со службой поддержки или просмотрите статьи с часто задаваемыми вопросами
+    availableMessage: Консультант онлайн!
+    unavailableMessage: Консультант не в сети, оставьте свой email и вопрос, и вы обязательно получите ответ!

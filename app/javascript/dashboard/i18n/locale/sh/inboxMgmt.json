@@ -1706,9 +1706,9 @@
         "WIDGET_BUBBLE_POSITION_LABEL": "Pozicija:",
         "WIDGET_BUBBLE_TYPE_LABEL": "Tip:",
         "WIDGET_BUBBLE_LAUNCHER_TITLE": {
-          "DEFAULT": "Razgovarajte s nama",
+          "DEFAULT": "Chat with a person",
           "LABEL": "Naslov pokretača",
-          "PLACE_HOLDER": "Razgovarajte s nama"
+          "PLACE_HOLDER": "Chat with a person"
         },
         "UPDATE": {
           "BUTTON_TEXT": "Update Widget Settings",

@@ -704,7 +704,7 @@
     "CHAT_WITH_US": {
       "TITLE": "Trebate pomoć?",
       "DESCRIPTION": "Imate li problema s naplatom? Tu smo da pomognemo.",
-      "BUTTON_TXT": "Razgovarajte s nama"
+      "BUTTON_TXT": "Chat with a person"
     },
     "NO_BILLING_USER": "Your billing account is being configured. Please refresh the page and try again.",
     "SHOPIFY": {

@@ -1706,9 +1706,9 @@
         "WIDGET_BUBBLE_POSITION_LABEL": "አቀማመጥ፡:",
         "WIDGET_BUBBLE_TYPE_LABEL": "አይነት፡:",
         "WIDGET_BUBBLE_LAUNCHER_TITLE": {
-          "DEFAULT": "ከእኛ ጋር ይወያዩ",
+          "DEFAULT": "Chat with a person",
           "LABEL": "የመነሻ ርዕስ",
-          "PLACE_HOLDER": "ከእኛ ጋር ይወያዩ"
+          "PLACE_HOLDER": "Chat with a person"
         },
         "UPDATE": {
           "BUTTON_TEXT": "የዊጅት ቅንብሮችን አዘምን",

@@ -1706,9 +1706,9 @@
         "WIDGET_BUBBLE_POSITION_LABEL": "Դիրք:",
         "WIDGET_BUBBLE_TYPE_LABEL": "Տեսակ:",
         "WIDGET_BUBBLE_LAUNCHER_TITLE": {
-          "DEFAULT": "Զրուցել մեզ հետ",
+          "DEFAULT": "Chat with a person",
           "LABEL": "Սկիզբի Վերնագիր",
-          "PLACE_HOLDER": "Զրուցել մեզ հետ"
+          "PLACE_HOLDER": "Chat with a person"
         },
         "UPDATE": {
           "BUTTON_TEXT": "Թարմացնել վիջեթի կարգավորումները",

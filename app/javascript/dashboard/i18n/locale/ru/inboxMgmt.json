@@ -1706,9 +1706,9 @@
         "WIDGET_BUBBLE_POSITION_LABEL": "Положение:",
         "WIDGET_BUBBLE_TYPE_LABEL": "Тип:",
         "WIDGET_BUBBLE_LAUNCHER_TITLE": {
-          "DEFAULT": "Пообщайтесь с нами",
+          "DEFAULT": "Чат с человеком",
           "LABEL": "Заголовок кнопки запуска",
-          "PLACE_HOLDER": "Пообщайтесь с нами"
+          "PLACE_HOLDER": "Чат с человеком"
         },
         "UPDATE": {
           "BUTTON_TEXT": "Обновить настройки виджета",

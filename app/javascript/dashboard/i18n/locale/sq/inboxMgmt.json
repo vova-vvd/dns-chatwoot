@@ -1706,9 +1706,9 @@
         "WIDGET_BUBBLE_POSITION_LABEL": "Pozicioni:",
         "WIDGET_BUBBLE_TYPE_LABEL": "Lloji:",
         "WIDGET_BUBBLE_LAUNCHER_TITLE": {
-          "DEFAULT": "Bisedo me ne",
+          "DEFAULT": "Chat with a person",
           "LABEL": "Launcher Title",
-          "PLACE_HOLDER": "Bisedo me ne"
+          "PLACE_HOLDER": "Chat with a person"
         },
         "UPDATE": {
           "BUTTON_TEXT": "Update Widget Settings",

@@ -27,7 +27,7 @@ uk:
     missing_credentials: 'Configure the Unified Login Meta app ID, secret, and configuration ID in Super Admin before connecting Instagram.'
     request_failed: 'Instagram could not complete the request. Please try again.'
     encryption_required: 'Configure the Active Record encryption keys before enabling Instagram Unified Login.'
-  hello: 'Привіт, світе'
+  hello: 'Привіт, світ!'
   administrator_notifications:
     captain:
       response_usage_alert:
@@ -729,11 +729,11 @@ uk:
     footer:
       made_with: Зроблено з
     header:
-      go_to_homepage: Вебсайт
-      visit_website: Visit website
+      go_to_homepage: Сайт
+      visit_website: Перейти на ADnull
       appearance:
         title: Оформлення
-        system: Системна
+        system: Тема
         light: Світла
         dark: Темна
       featured_articles: Вибрані статті
@@ -1242,3 +1242,9 @@ uk:
         test_email:
           queued: 'Test email on its way to %{email}. Ask the user to check their inbox and spam folder.'
           subject: 'Test email from %{brand_name} support'
+  chat:
+    launcherTitle: Чат з людиною
+    welcomeTitle: Вітаю!
+    welcomeDescription: Розпочніть розмову із службою підтримки або перегляньте статті із найчастішими запитаннями
+    availableMessage: Консультант онлайн!
+    unavailableMessage: Консультант не в мережі, залишіть свій імейл та запитання і ви обов'язково отримаєте відповідь!

@@ -704,7 +704,7 @@
     "CHAT_WITH_US": {
       "TITLE": "እርዳታ ይፈልጋሉ?",
       "DESCRIPTION": "በክፍያ ጉዳዮች ተጋግሞ ነዎት? እኛ እንረዳለን።.",
-      "BUTTON_TXT": "ከእኛ ጋር ይወያዩ"
+      "BUTTON_TXT": "Chat with a person"
     },
     "NO_BILLING_USER": "የክፍያ መለያዎ እየተቀየረ ነው። እባክዎ ገፅታውን ያዘምኑ እና እንደገና ይሞክሩ።.",
     "SHOPIFY": {
