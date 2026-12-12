@@ -13,6 +13,12 @@ related runs as the unprivileged `deploy` user (no sudo).
 | nginx | `deployment/adnull/nginx_chatwoot.conf` → `/etc/nginx/http.d/chatwoot.conf` |
 | Secrets | `/home/deploy/chatwoot/.env` (mode 600, never committed) |
 
+## First install
+
+After cloning, create the runtime dirs puma/sidekiq expect: `mkdir -p tmp/pids tmp/cache tmp/sockets log`.
+`WEB_CONCURRENCY` / `RAILS_MAX_THREADS` live in `.env`; the pm2 ecosystem passes them to puma
+(puma reads them before Rails loads `.env`).
+
 ## Deploy an update (as `deploy`)
 
 ```sh
@@ -22,7 +28,8 @@ rvm use            # picks .ruby-version / .ruby-gemset
 nvm use            # picks .nvmrc
 bundle install
 pnpm install --frozen-lockfile
-RAILS_ENV=production bundle exec rails assets:precompile
+# Vite needs a bigger V8 heap than the default for the Chatwoot frontend
+NODE_OPTIONS=--max-old-space-size=4608 RAILS_ENV=production bundle exec rails assets:precompile
 RAILS_ENV=production bundle exec rails db:migrate
 pm2 reload ~/ecosystem.config.js
 ```

@@ -14,12 +14,28 @@ const RUBY = `ruby-${read('.ruby-version')}@${read('.ruby-gemset')}`;
 const NODE_BIN = path.join(HOME, '.nvm/versions/node', `v${read('.nvmrc').replace(/^v/, '')}`, 'bin');
 const RUBY_WRAPPERS = path.join(HOME, '.rvm/wrappers', RUBY);
 
+// config/puma.rb reads these before Rails/dotenv loads .env, so pass them through.
+const PUMA_KEYS = ['WEB_CONCURRENCY', 'RAILS_MAX_THREADS', 'RAILS_MIN_THREADS'];
+const dotenv = (() => {
+  try {
+    return Object.fromEntries(
+      read('.env').split('\n')
+        .map((line) => line.match(/^([A-Z_]+)=['"]?(.*?)['"]?\s*$/))
+        .filter((m) => m && PUMA_KEYS.includes(m[1]))
+        .map((m) => [m[1], m[2]])
+    );
+  } catch (e) {
+    return {};
+  }
+})();
+
 // Node is needed at runtime too (execjs for the asset pipeline).
 const env = {
   PATH: `${RUBY_WRAPPERS}:${NODE_BIN}:/usr/local/bin:/usr/bin:/bin`,
   RAILS_ENV: 'production',
   NODE_ENV: 'production',
   MALLOC_ARENA_MAX: '2',
+  ...dotenv,
 };
 
 const rubyApp = (name, args, extra) => ({
