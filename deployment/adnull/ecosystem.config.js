@@ -1,18 +1,19 @@
-// pm2 apps for Chatwoot on a native (non-Docker) host.
-// Ruby comes from rvm (<.ruby-version>@<.ruby-gemset>), Node from nvm (<.nvmrc>);
-// versions are read from the app checkout so an upgrade needs no edits here.
-// Copy to ~/ecosystem.config.js (it may also hold other sites) and run:
-//   pm2 start ~/ecosystem.config.js && pm2 save
+// pm2 apps for Chatwoot on the native (non-Docker) host.
+//
+// Runs as the dedicated `chatwoot` system user with its own pm2 daemon
+// (OpenRC service pm2-chatwoot). Ruby comes from the shared, read-only multi-user
+// rvm (/usr/local/rvm/rubies/ruby-<.ruby-version>), Node from /opt/node/v<.nvmrc>;
+// gems live in ./vendor/bundle. Versions are read from the checkout, so an upgrade
+// only needs the matching Ruby/Node installed on the host.
+//   pm2 start deployment/adnull/ecosystem.config.js && pm2 save
 const fs = require('fs');
 const path = require('path');
 
-const HOME = process.env.HOME;
-const CHATWOOT = process.env.CHATWOOT_DIR || path.join(HOME, 'chatwoot');
-const read = (file) => fs.readFileSync(path.join(CHATWOOT, file), 'utf8').trim();
+const APP = process.env.CHATWOOT_DIR || path.resolve(__dirname, '../..');
+const read = (file) => fs.readFileSync(path.join(APP, file), 'utf8').trim();
 
-const RUBY = `ruby-${read('.ruby-version')}@${read('.ruby-gemset')}`;
-const NODE_BIN = path.join(HOME, '.nvm/versions/node', `v${read('.nvmrc').replace(/^v/, '')}`, 'bin');
-const RUBY_WRAPPERS = path.join(HOME, '.rvm/wrappers', RUBY);
+const RUBY_BIN = `/usr/local/rvm/rubies/ruby-${read('.ruby-version').replace(/^ruby-/, '').split('@')[0]}/bin`;
+const NODE_BIN = `/opt/node/v${read('.nvmrc').replace(/^v/, '')}/bin`;
 
 // config/puma.rb reads these before Rails/dotenv loads .env, so pass them through.
 const PUMA_KEYS = ['WEB_CONCURRENCY', 'RAILS_MAX_THREADS', 'RAILS_MIN_THREADS'];
@@ -31,7 +32,7 @@ const dotenv = (() => {
 
 // Node is needed at runtime too (execjs for the asset pipeline).
 const env = {
-  PATH: `${RUBY_WRAPPERS}:${NODE_BIN}:/usr/local/bin:/usr/bin:/bin`,
+  PATH: `${RUBY_BIN}:${NODE_BIN}:/usr/local/bin:/usr/bin:/bin`,
   RAILS_ENV: 'production',
   NODE_ENV: 'production',
   MALLOC_ARENA_MAX: '2',
@@ -40,8 +41,8 @@ const env = {
 
 const rubyApp = (name, args, extra) => ({
   name,
-  cwd: CHATWOOT,
-  script: path.join(RUBY_WRAPPERS, 'bundle'),
+  cwd: APP,
+  script: path.join(RUBY_BIN, 'bundle'),
   args,
   interpreter: 'none',
   env,

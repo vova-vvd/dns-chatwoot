@@ -1,55 +1,88 @@
-# ADnull help center deployment
+# ADnull help center (Chatwoot) — native deployment
 
-Native install (no Docker): Cloudflare Tunnel → nginx :80 → puma 127.0.0.1:3000,
-sidekiq under pm2, PostgreSQL + pgvector and Redis on localhost. Everything app
-related runs as the unprivileged `deploy` user (no sudo).
+`docs.adnull.com`: Chatwoot fork (branch `dns-4.20`) = upstream release **v4.20.3** + a few ADnull commits:
+branding, translations, help-center SEO (meta, hreflang, JSON-LD, sitemap, caching) and this deployment.
+Rebasing on a new upstream release is a `git rebase` of those commits (see the end).
 
-| Piece | Where |
+## How it runs on the server (Nubia X phone, Alpine/OpenRC)
+
+```
+Internet ─▶ router :80/:443 ─▶ nginx (TLS, Let's Encrypt) ─▶ puma 127.0.0.1:3000 ┐
+                                                            sidekiq ───────────────┤
+                                     PostgreSQL 19 (127.0.0.1, role chatwoot) ◀────┤
+                     Redis redis.chatwoot (unix socket, owned by chatwoot) ◀───────┘
+```
+
+| Piece | Where / how |
 |---|---|
-| App | `/home/deploy/chatwoot` (branch `dns-4.20`) |
-| Ruby | rvm, `ruby-<.ruby-version>@chatwoot` |
-| Node | nvm, version from `.nvmrc`; pnpm 10 |
-| Processes | pm2, `deployment/adnull/ecosystem.config.js` → `~/ecosystem.config.js` |
-| nginx | `deployment/adnull/nginx_chatwoot.conf` → `/etc/nginx/http.d/chatwoot.conf` |
-| Secrets | `/home/deploy/chatwoot/.env` (mode 600, never committed) |
+| System user | `chatwoot` (no password, no sudo, no SSH from outside; admins use `sudo -iu chatwoot`). Code: `/home/chatwoot/chatwoot` |
+| Ruby | shared **read-only** multi-user rvm `/usr/local/rvm/rubies/ruby-<.ruby-version>` (apps cannot modify it); gems in `./vendor/bundle` |
+| Node | shared read-only `/opt/node/v<.nvmrc>` (needed for the asset build and at runtime by execjs); pnpm 10 |
+| Processes | the user's own pm2 (`deployment/adnull/ecosystem.config.js`: `chatwoot-web` puma cluster, `chatwoot-worker` sidekiq), started at boot by OpenRC `pm2-chatwoot` (`/etc/conf.d/pm2-chatwoot`) |
+| Redis | its own instance `redis.chatwoot`, unix socket `/run/redis-chatwoot/redis.sock` (mode 700, no TCP); DB 0 = Sidekiq/ActionCable, DB 1 = Rails cache (`REDIS_CACHE_URL`) |
+| PostgreSQL | role `chatwoot` owns only `chatwoot_production` (`CONNECT` revoked from `PUBLIC`) |
+| nginx | `deployment/adnull/nginx_chatwoot.conf` → `/etc/nginx/http.d/chatwoot.conf`: static files from `public/`, `/cable` websocket, 60 s microcache for `/hc/` in RAM (`/tmp`) |
+| Secrets | `/home/chatwoot/chatwoot/.env` (mode 600, never committed) |
+| Logs | `~/.pm2/logs/*.log` (STDOUT of puma/sidekiq), rotated by logrotate |
+
+Every app on the server has its own user, pm2, Redis and DB role, so a compromised app cannot read
+another app's code, `.env`, queues or database.
+
+### `.env` highlights
+
+| Variable | Meaning |
+|---|---|
+| `FRONTEND_URL`, `HELPCENTER_URL` | `https://docs.adnull.com` |
+| `POSTGRES_*` | role `chatwoot` @ 127.0.0.1 |
+| `REDIS_URL` / `REDIS_CACHE_URL` | `unix:///run/redis-chatwoot/redis.sock?db=0` / `?db=1` |
+| `SECRET_KEY_BASE` | Rails secret |
+| `ACTIVE_RECORD_ENCRYPTION_*` | enable 2FA; **losing them loses enrolled 2FA secrets** |
+| `WEB_CONCURRENCY`, `RAILS_MAX_THREADS` | puma workers/threads (pm2 passes them to puma, which reads them before `.env` is loaded) |
+| `VIPS_BLOCK_UNTRUSTED=1` | restrict libvips to safe image loaders |
+| `ENABLE_ACCOUNT_SIGNUP=false` | no public sign-up |
+| `SMTP_*` | outgoing mail |
+
+### Portal data (stored in the DB, not in code)
+
+GA4 id, localized portal name / page title / header text (uk, ru) live in the portal settings
+(`config.analytics`, `config.locale_translations`). SEO helpers:
+
+```sh
+bin/rails seo:link_article_translations    # hreflang groups by slug token (unambiguous only)
+bin/rails seo:link_category_translations   # after articles
+bin/rails seo:generate_article_meta        # title/description/keywords from the content
+```
 
 ## First install
 
-After cloning, create the runtime dirs puma/sidekiq expect: `mkdir -p tmp/pids tmp/cache tmp/sockets log`.
-`WEB_CONCURRENCY` / `RAILS_MAX_THREADS` live in `.env`; the pm2 ecosystem passes them to puma
-(puma reads them before Rails loads `.env`).
+1. `git clone` as the `chatwoot` user, put `.env` in place (mode 600),
+   `mkdir -p tmp/pids tmp/cache tmp/sockets log`.
+2. Gems: `GRPC_RUBY_BUILD_PROCS=2 MAKEFLAGS=-j2 bundle install` (without development/test).
+   The grpc native build runs one compiler per CPU core by default and gets OOM-killed on the phone.
+3. JS: `pnpm install --frozen-lockfile`.
+4. `NODE_OPTIONS=--max-old-space-size=4608 bin/rails assets:precompile` (Vite needs a bigger V8 heap).
+5. `bin/rails db:migrate`, then `pm2 start deployment/adnull/ecosystem.config.js && pm2 save`.
 
-## Deploy an update (as `deploy`)
+## Deploy an update (as `chatwoot`)
 
 ```sh
-cd ~/chatwoot
-git pull
-rvm use            # picks .ruby-version / .ruby-gemset
-nvm use            # picks .nvmrc
+git pull --ff-only
 bundle install
 pnpm install --frozen-lockfile
-# Vite needs a bigger V8 heap than the default for the Chatwoot frontend
-NODE_OPTIONS=--max-old-space-size=4608 RAILS_ENV=production bundle exec rails assets:precompile
-RAILS_ENV=production bundle exec rails db:migrate
-pm2 reload ~/ecosystem.config.js
+NODE_OPTIONS=--max-old-space-size=4608 bin/rails assets:precompile
+bin/rails db:migrate
+pm2 reload deployment/adnull/ecosystem.config.js
 ```
 
-After a Ruby or Node version change, install it first (`rvm install`,
-`nvm install`) and re-run `pm2 startup` (as root) so the boot service uses the new pm2 path.
-
-## One-off help center tasks
-
-```sh
-RAILS_ENV=production bundle exec rails seo:link_article_translations
-RAILS_ENV=production bundle exec rails seo:link_category_translations
-RAILS_ENV=production bundle exec rails seo:generate_article_meta
-```
+After a Ruby or Node version bump the new version must be installed on the host first
+(root: `rvm install X`, or unpack Node into `/opt/node/vX`); the ecosystem file picks it up from
+`.ruby-version` / `.nvmrc`.
 
 ## Rebasing on a new Chatwoot release
 
-ADnull changes are kept as a few commits on top of an upstream release tag:
-
 ```sh
 git fetch upstream --tags
-git rebase --onto vX.Y.Z vOLD dns-4.20
+git rebase --onto vX.Y.Z v4.20.3 dns-4.20
 ```
+
+Conflicts are usually limited to the help-center views and translations.
