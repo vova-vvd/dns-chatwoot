@@ -24,7 +24,7 @@ Internet ─▶ router :80/:443 ─▶ nginx (TLS, Let's Encrypt) ─▶ puma 12
 | nginx | `deployment/adnull/nginx_chatwoot.conf` → `/etc/nginx/http.d/chatwoot.conf`. **Public site exposes only the widget and the read-only Help Center** (see below); 60 s microcache for `/hc/` in RAM (`/tmp`). The full app is on an admin listener `127.0.0.1:8081`, reachable only through an SSH tunnel |
 | TLS | Let's Encrypt certificate `docs.adnull.com` + `www.docs.adnull.com` (`/etc/letsencrypt/live/docs.adnull.com/`), issued with `certbot certonly --webroot -w /var/www/acme --cert-name docs.adnull.com -d docs.adnull.com -d www.docs.adnull.com`. Every port-80 server includes `/etc/nginx/acme-challenge.conf`; HTTP and `www` redirect to `https://docs.adnull.com`. Renewal: root cron `certbot renew -q` twice a day, deploy hook `/etc/letsencrypt/renewal-hooks/deploy/nginx-reload` reloads nginx |
 | Secrets | `/home/chatwoot/chatwoot/.env` (mode 600, never committed) |
-| Logs | `~/.pm2/logs/*.log` (STDOUT of puma/sidekiq), rotated by logrotate |
+| Logs | `~/.pm2/logs/*.log` (STDOUT of puma/sidekiq), rotated daily by logrotate, **7 days kept**, gzip (`/etc/logrotate.d/pm2-apps`; the `log/` dir: `/etc/logrotate.d/rails-apps`). `/etc/periodic/daily/log-maxage` deletes any rotated log older than 7 days |
 
 Every app on the server has its own user, pm2, Redis and DB role, so a compromised app cannot read
 another app's code, `.env`, queues or database.
