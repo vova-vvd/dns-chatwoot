@@ -71,6 +71,16 @@ SSH tunnel is already encrypted. Browsers allow secure cookies on `http://localh
 | `ENABLE_ACCOUNT_SIGNUP=false` | no public sign-up |
 | `SMTP_*` | outgoing mail |
 
+### Rotating `SECRET_KEY_BASE` breaks article images
+
+Images inside Help Center articles are stored in the article HTML as
+`/rails/active_storage/blobs/redirect/<signed id>/<file>` links. The signed id is signed with
+`SECRET_KEY_BASE`, so after the key changes every image answers 404, although the files are fine.
+Fix: `deployment/adnull/resign_article_images.rb` reads the blob id from each old link and writes a
+freshly signed link (dry run first, then `APPLY=1`; back up the `articles` table before). It was run
+on 2026-12-13 after moving off the hacked server: 90 links in 30 articles. Never put the old,
+leaked key back as a fallback: with it anyone could forge links to any stored file.
+
 ### Portal data (stored in the DB, not in code)
 
 GA4 id, localized portal name / page title / header text (uk, ru) live in the portal settings
