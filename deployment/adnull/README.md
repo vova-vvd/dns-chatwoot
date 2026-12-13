@@ -21,12 +21,41 @@ Internet ─▶ router :80/:443 ─▶ nginx (TLS, Let's Encrypt) ─▶ puma 12
 | Processes | the user's own pm2 (`deployment/adnull/ecosystem.config.js`: `chatwoot-web` puma cluster, `chatwoot-worker` sidekiq), started at boot by OpenRC `pm2-chatwoot` (`/etc/conf.d/pm2-chatwoot`) |
 | Redis | its own instance `redis.chatwoot`, unix socket `/run/redis-chatwoot/redis.sock` (mode 700, no TCP); DB 0 = Sidekiq/ActionCable, DB 1 = Rails cache (`REDIS_CACHE_URL`) |
 | PostgreSQL | role `chatwoot` owns only `chatwoot_production` (`CONNECT` revoked from `PUBLIC`) |
-| nginx | `deployment/adnull/nginx_chatwoot.conf` → `/etc/nginx/http.d/chatwoot.conf`: static files from `public/`, `/cable` websocket, 60 s microcache for `/hc/` in RAM (`/tmp`) |
+| nginx | `deployment/adnull/nginx_chatwoot.conf` → `/etc/nginx/http.d/chatwoot.conf`. **Public site exposes only the widget and the read-only Help Center** (see below); 60 s microcache for `/hc/` in RAM (`/tmp`). The full app is on an admin listener `127.0.0.1:8081`, reachable only through an SSH tunnel |
 | Secrets | `/home/chatwoot/chatwoot/.env` (mode 600, never committed) |
 | Logs | `~/.pm2/logs/*.log` (STDOUT of puma/sidekiq), rotated by logrotate |
 
 Every app on the server has its own user, pm2, Redis and DB role, so a compromised app cannot read
 another app's code, `.env`, queues or database.
+
+### What the internet can reach (since 2026-12-13)
+
+The old server was hacked through Chatwoot, so the public `docs.adnull.com` server block only
+proxies what visitors need. Everything else answers 404 from nginx and never reaches Rails.
+
+| Public | Why |
+|---|---|
+| `/hc/*` (GET/HEAD only) | Help Center pages, search, article view pixel |
+| `/widget`, `/api/v1/widget/*`, `/cable` | website chat widget embedded on adnull.com (needs the inbox `website_token`; `/cable` needs the visitor's pubsub token) |
+| `/rails/active_storage/*` (GET/HEAD only) | article images and widget attachments (signed ids) |
+| static files in `public/` (`/packs/js/sdk.js`, `/vite/*`, icons) | widget SDK and assets; served from disk, never proxied |
+
+Closed (404): `/`, `/app/*` (dashboard), `/auth/*` (login, **`POST /auth` user registration**),
+`/api/v1/*` and `/api/v2/*` except the widget, `/super_admin`, `/monitoring/sidekiq`,
+`/platform/api/*`, `/public/api/*`, `/installation/onboarding`, `/webhooks/*` and other inbound
+channel callbacks, `/rails/action_mailbox/*`, `/survey/*`, `/swagger`.
+Note: inbound channels that need webhooks (Telegram bot, etc.) therefore do not work; open the
+exact path in the nginx file if one is needed.
+
+**Admin access** (dashboard, login, `/super_admin`, Sidekiq at `/monitoring/sidekiq`):
+
+```sh
+ssh -p 5556 -N -L 8081:127.0.0.1:8081 user@mobilsensor.com
+# then open http://localhost:8081 in the browser
+```
+
+The admin listener sends `X-Forwarded-Proto: https`, because `.env` has `FORCE_SSL=true` and the
+SSH tunnel is already encrypted. Browsers allow secure cookies on `http://localhost`.
 
 ### `.env` highlights
 
@@ -60,7 +89,9 @@ bin/rails seo:generate_article_meta        # title/description/keywords from the
 2. Gems: `GRPC_RUBY_BUILD_PROCS=2 MAKEFLAGS=-j2 bundle install` (without development/test).
    The grpc native build runs one compiler per CPU core by default and gets OOM-killed on the phone.
 3. JS: `pnpm install --frozen-lockfile`.
-4. `NODE_OPTIONS=--max-old-space-size=4608 bin/rails assets:precompile` (Vite needs a bigger V8 heap).
+4. `NODE_OPTIONS=--max-old-space-size=4608 bin/rails assets:precompile` (Vite needs a bigger V8 heap),
+   then `pnpm run build:sdk`: it builds the widget loader `public/packs/js/sdk.js` that adnull.com embeds.
+   `assets:precompile` does **not** build it.
 5. `bin/rails db:migrate`, then `pm2 start deployment/adnull/ecosystem.config.js && pm2 save`.
 
 ## Deploy an update (as `chatwoot`)
@@ -70,6 +101,7 @@ git pull --ff-only
 bundle install
 pnpm install --frozen-lockfile
 NODE_OPTIONS=--max-old-space-size=4608 bin/rails assets:precompile
+pnpm run build:sdk          # widget loader public/packs/js/sdk.js (not part of assets:precompile)
 bin/rails db:migrate
 pm2 reload deployment/adnull/ecosystem.config.js
 ```
