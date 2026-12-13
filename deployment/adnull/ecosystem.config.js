@@ -36,6 +36,9 @@ const env = {
   RAILS_ENV: 'production',
   NODE_ENV: 'production',
   MALLOC_ARENA_MAX: '2',
+  // libvips: refuse untrusted loaders (ImageMagick, MATLAB, FITS, ...) for user uploads;
+  // only the common web formats (JPEG/PNG/WebP/GIF/...) are decoded.
+  VIPS_BLOCK_UNTRUSTED: 'true',
   ...dotenv,
 };
 
